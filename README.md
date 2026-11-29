@@ -4,30 +4,25 @@
 
 ## Installation
 
-From your sy/project based application directory, run this command:
-
-```bash
-composer install-plugin cms
-```
-
-It's equivalent to:
+From your `sy/project` application directory:
 
 ```bash
 composer require sy/bootstrap-cms
 ```
 
----
-**NOTES**
+The project's `post-update-cmd` hook then runs `@sy install`
+(`sy/project` 8.0.0, `sy/bootstrap` ≥ 2.2):
 
-The install-plugin command will do all these following steps:
+1. `templates/` — missing files only, so a template the project has edited is never
+   overwritten;
+2. `flyway repair` then `migrate` — on the core schema and on the plugin schema
+   (`flyway_cms_history`), straight from the package's `sql/` directory.
 
-1. Run composer require
-2. Copy templates files
-3. Create flyway migration file
-4. Copy assets files
-5. Run composer build
-6. Run composer db migrate
----
+The package ships no assets and no stylesheet, and its translations are loaded from its
+own directory: nothing is copied into `assets/`, `protected/scss` or `protected/lang`.
+
+`composer install-plugin` no longer exists (`sy/project 8.0.0`). On a project older than
+that, run `composer sy install` after the `composer require`.
 
 ## Page methods
 
