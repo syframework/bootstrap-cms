@@ -55,6 +55,12 @@ class ContentConverter implements IConverter {
 	 * {@inheritDoc}
 	 */
 	public function urlToParams($url) {
+		// Same guard as the sy/bootstrap converters: a null or empty URL is not
+		// this converter's business, and parse_url() rejects null in PHP 8.1+.
+		if (is_null($url)) return false;
+		$url = trim($url);
+		if (empty($url)) return false;
+
 		$uri = parse_url($url, PHP_URL_PATH);
 		$uri = trim(substr($uri, strlen(WEB_ROOT) + 1), '/');
 		$queryString = parse_url($url, PHP_URL_QUERY);
