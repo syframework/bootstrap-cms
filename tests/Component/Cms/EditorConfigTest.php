@@ -73,6 +73,14 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame(['span', 'i'], $config['preserve-empty']);
 	}
 
+	public function testPresentationIsEngineSide() {
+		$config = $this->build();
+
+		$this->assertSame('img-fluid', $config['image-class']);
+		$this->assertTrue($config['blocks-indent']);
+		$this->assertArrayNotHasKey('image-strip-style', $config);
+	}
+
 	public function testPluginsAndSharedSpace() {
 		$config = $this->build();
 

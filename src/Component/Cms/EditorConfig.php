@@ -89,6 +89,9 @@ class EditorConfig {
 			],
 			'allowed-content' => self::ALLOWED_CONTENT,
 			'preserve-empty'  => ['span', 'i'],
+			// Presentation: the engine owns it, not the Iframe.js handler.
+			'image-class'     => 'img-fluid',
+			'blocks-indent'   => true,
 			'normalize-empty-blocks' => true,
 			'extra-plugins'   => $extraPlugins,
 			'remove-plugins'  => ['about', 'exportpdf'],

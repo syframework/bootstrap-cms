@@ -67,29 +67,6 @@
 		}
 	}
 
-	/** CKEditor writer rules and image class, moved from `instanceReady`. */
-	function applyWriter(editor) {
-		const writer = editor.dataProcessor.writer;
-
-		['p', 'div'].forEach(function (tag) {
-			writer.setRules(tag, {
-				indent: true,
-				breakBeforeOpen: true,
-				breakAfterOpen: true,
-				breakBeforeClose: true,
-				breakAfterClose: true
-			});
-		});
-
-		editor.dataProcessor.htmlFilter.addRules({
-			elements: {
-				img: function (element) {
-					element.addClass('img-fluid');
-				}
-			}
-		});
-	}
-
 	/** `res.js` runs once, after the engine is ready (§3.4.1). */
 	function runResJs() {
 		if (resExecuted || !resJs) return;
@@ -106,7 +83,8 @@
 
 	document.addEventListener('wysiwyg:ready', function (event) {
 		if (event.detail.elementId !== elementId) return;
-		applyWriter(event.detail.editor);
+		// Presentation (`image-class`, `blocks-indent`) is applied by the
+		// engine: this handler only wires the page chrome (Lot 1.1).
 		draggable(document.getElementById('sy-page-topbar'));
 		runResJs();
 	});
