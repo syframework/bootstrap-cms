@@ -43,6 +43,13 @@
 
 		function dragMouseDown(e) {
 			e = e || window.event;
+			// The bar now hosts the HugeRTE toolbar: a mousedown on a control
+			// must reach it, otherwise every button becomes a drag handle and
+			// `preventDefault()` swallows the click.
+			if (e.target && e.target.closest
+				&& e.target.closest('.tox-tbtn, button, a, input, select, textarea, label, [role="button"], [role="listbox"]')) {
+				return;
+			}
 			e.preventDefault();
 			pos3 = e.clientX;
 			pos4 = e.clientY;

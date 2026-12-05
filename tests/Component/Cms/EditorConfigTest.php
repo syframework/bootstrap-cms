@@ -21,10 +21,9 @@ class EditorConfigTest extends TestCase {
 				'translate'    => '/api/content-translation',
 			],
 			$overrides['assets'] ?? [
-				'engine'       => '/assets/js/wysiwyg.js',
-				'ckeditorJs'   => '/ckeditor.js',
-				'ckeditorRoot' => '/assets/ckeditor',
-				'plugins'      => '/assets/js/plugins',
+				'engine'   => '/assets/js/wysiwyg.js',
+				'editorJs' => '/hugerte.min.js',
+				'plugins'  => '/assets/js/plugins',
 			],
 			$overrides['allowlist'] ?? [],
 			$overrides['translations'] ?? ['hello' => 'bonjour'],
@@ -81,16 +80,23 @@ class EditorConfigTest extends TestCase {
 		$this->assertArrayNotHasKey('image-strip-style', $config);
 	}
 
-	public function testPluginsAndSharedSpace() {
+	public function testPluginsAndFixedToolbar() {
 		$config = $this->build();
 
-		$this->assertContains('sharedspace', $config['extra-plugins']);
+		// Lot 3: `syplugins` carries the locks and the translation widget, the
+		// CKEditor plugins (`sharedspace`, `sywidget`) no longer exist.
 		$this->assertContains('sytranslate', $config['extra-plugins']);
-		$this->assertContains('sywidget', $config['extra-plugins']);
+		$this->assertContains('creatediv', $config['extra-plugins']);
+		$this->assertNotContains('sharedspace', $config['extra-plugins']);
+		$this->assertNotContains('sywidget', $config['extra-plugins']);
 		$this->assertNotContains('sycomponent', $config['extra-plugins']);
-		$this->assertSame(['about', 'exportpdf'], $config['remove-plugins']);
-		$this->assertSame('sy-page-topbar', $config['config']['sharedSpaces']['top']);
-		$this->assertSame('sy-page-bottombar', $config['config']['sharedSpaces']['bottom']);
+		$this->assertSame('hugerte', $config['driver']);
+		$this->assertArrayNotHasKey('remove-plugins', $config);
+		$this->assertArrayNotHasKey('sharedSpaces', $config['config']);
+		$this->assertSame('#sy-page-topbar', $config['config']['fixed_toolbar_container']);
+		$this->assertStringContainsString('sytranslate', $config['config']['toolbar']);
+		$this->assertStringContainsString('code save', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('Sourcedialog', $config['config']['toolbar']);
 	}
 
 	public function testSycomponentOnlyWithAnAllowlist() {
@@ -149,16 +155,21 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('Clé', $config['translate-labels']['key']);
 	}
 
-	public function testSharedSpaceTargetsLiveInTheIframeTemplate() {
+	public function testTheTopbarHostsTheToolbar() {
 		$template = file_get_contents(__DIR__ . '/../../../src/Component/Cms/Content.html');
 
-		// The sharedspace targets are the CMS responsibility, not bootstrap.
+		// The `fixed_toolbar_container` target belongs to the CMS template.
 		$this->assertStringContainsString('<div id="sy-page-topbar"></div>', $template);
-		$this->assertStringContainsString('<div id="sy-page-bottombar"></div>', $template);
+		// HugeRTE has no bottom bar: the old sharedspace target is gone.
+		$this->assertStringNotContainsString('sy-page-bottombar', $template);
 
 		$css = file_get_contents(__DIR__ . '/../../../src/Component/Cms/Iframe.css');
 		$this->assertStringContainsString('#sy-page-topbar', $css);
-		$this->assertStringContainsString('#sy-page-bottombar', $css);
+		// An `overflow` declaration on the container shifts every HugeRTE
+		// dropdown (the comment above the rule names the rule, not the value).
+		$this->assertStringNotContainsString('overflow:', $css);
+		// No CKEditor leftover in the iframe stylesheet.
+		$this->assertStringNotContainsString('cke_', $css);
 	}
 
 	public function testNoTemplates() {
