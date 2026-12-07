@@ -34,7 +34,9 @@ class EditorConfig {
 	public const TOPBAR_ID = 'sy-page-topbar';
 
 	/** HugeRTE plugins the CMS toolbar needs (CDN build). */
-	public const PLUGINS = 'code hr image link lists media save searchreplace table visualblocks';
+	// No `hr`: HugeRTE 1.0.15 ships no such plugin (`plugins/hr` answers 404 on
+	// the CDN): the button would be dead and the console would log a failure.
+	public const PLUGINS = 'code image link lists media save searchreplace table visualblocks';
 
 	public const ALLOWED_CONTENT = [
 		'$1' => [
@@ -71,7 +73,7 @@ class EditorConfig {
 		// `syplugins` carries the locks (`data-sylock`), the translation widget,
 		// the component dialog and the `<div>` wrapper.
 		$extraPlugins = ['creatediv', 'sytranslate'];
-		$insertItems  = ['image', 'table', 'hr', 'media', 'sytranslate'];
+		$insertItems  = ['image', 'table', 'media', 'sytranslate'];
 		if ($componentAllowlist !== []) {
 			$extraPlugins[] = 'sycomponent';
 			array_unshift($insertItems, 'sycomponent');
