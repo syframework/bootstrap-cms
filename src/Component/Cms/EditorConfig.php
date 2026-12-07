@@ -1,6 +1,8 @@
 <?php
 namespace Sy\Bootstrap\Component\Cms;
 
+use Sy\Bootstrap\Wysiwyg\Preset\Bootstrap5;
+
 /**
  * HugeRTE configuration for the CMS iframe editor (Lot 3).
  *
@@ -110,7 +112,13 @@ class EditorConfig {
 			// Presentation: the engine owns it, not the Iframe.js handler.
 			'image-class'     => 'img-fluid',
 			'blocks-indent'   => true,
-			'align-classes'   => ['text-start', 'text-center', 'text-end', 'text-justify'],
+			'align-classes'   => Bootstrap5::ALIGN_CLASSES,
+			// Same image classes as the article and Place editors.
+			'image-classes'   => Bootstrap5::IMAGE_CLASSES,
+			// Selection frame, "+" on both edges and the one level up button.
+			'insert-line'     => true,
+			// The CMS bar is narrow: extra rows instead of a floating `…`.
+			'toolbar-mode'    => 'wrap',
 			'normalize-empty-blocks' => true,
 			'extra-plugins'   => $extraPlugins,
 			'components'      => [

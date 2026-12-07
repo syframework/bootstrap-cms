@@ -3,6 +3,7 @@ namespace Sy\Test\Component\Cms;
 
 use PHPUnit\Framework\TestCase;
 use Sy\Bootstrap\Component\Cms\EditorConfig;
+use Sy\Bootstrap\Wysiwyg\Preset\Bootstrap5;
 
 class EditorConfigTest extends TestCase {
 
@@ -78,6 +79,17 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('img-fluid', $config['image-class']);
 		$this->assertTrue($config['blocks-indent']);
 		$this->assertArrayNotHasKey('image-strip-style', $config);
+	}
+
+	/** Same ergonomics as the article editor (shared `Bootstrap5` preset). */
+	public function testInsertionAffordancesAndImageClasses() {
+		$config = $this->build();
+
+		$this->assertTrue($config['insert-line']);
+		$this->assertSame('wrap', $config['toolbar-mode']);
+		$this->assertSame(Bootstrap5::ALIGN_CLASSES, $config['align-classes']);
+		$this->assertSame(Bootstrap5::IMAGE_CLASSES, $config['image-classes']);
+		$this->assertSame('rounded shadow', $config['image-classes'][3]['class']);
 	}
 
 	public function testPluginsAndFixedToolbar() {
