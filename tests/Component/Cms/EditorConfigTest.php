@@ -107,7 +107,9 @@ class EditorConfigTest extends TestCase {
 		$this->assertArrayNotHasKey('sharedSpaces', $config['config']);
 		$this->assertSame('#sy-page-topbar', $config['config']['fixed_toolbar_container']);
 		$this->assertStringContainsString('sytranslate', $config['config']['toolbar']);
-		$this->assertStringContainsString('code save', $config['config']['toolbar']);
+		$this->assertStringContainsString('save', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('visualblocks', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('code', $config['config']['toolbar']);
 		$this->assertStringNotContainsString('Sourcedialog', $config['config']['toolbar']);
 	}
 

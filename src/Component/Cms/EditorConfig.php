@@ -38,7 +38,10 @@ class EditorConfig {
 	/** HugeRTE plugins the CMS toolbar needs (CDN build). */
 	// No `hr`: HugeRTE 1.0.15 ships no such plugin (`plugins/hr` answers 404 on
 	// the CDN): the button would be dead and the console would log a failure.
-	public const PLUGINS = 'code image link lists media save searchreplace table visualblocks';
+	// No `code` / `visualblocks` either: the insertion frame and the hover ring
+	// show the block structure, and the dialogs do the rest. A project that
+	// wants the source view back adds `code` to its own `extra-plugins`.
+	public const PLUGINS = 'image link lists media save searchreplace table';
 
 	public const ALLOWED_CONTENT = [
 		'$1' => [
@@ -178,7 +181,7 @@ class EditorConfig {
 	 */
 	private static function toolbar(array $insert) {
 		return implode(' | ', [
-			'code save',
+			'save',
 			'undo redo',
 			'searchreplace',
 			'bold italic underline strikethrough',
@@ -187,7 +190,6 @@ class EditorConfig {
 			'link unlink',
 			implode(' ', array_merge($insert, ['creatediv'])),
 			'blocks',
-			'visualblocks',
 		]);
 	}
 
