@@ -1,15 +1,24 @@
 <?php
 namespace Sy\Bootstrap\Component\Cms;
 
+use Sy\Bootstrap\Wysiwyg\Preset\Bootstrap5;
+
 /**
- * CKEditor configuration for the CMS iframe editor.
+ * HugeRTE configuration for the CMS iframe editor (Lot 3).
  *
  * The iframe adapter owns the source loading (no `load-url`): it fetches the
  * source, restores the rendered components and then starts the engine. The
  * editor element `#sy-content` stays in `Content.html` (`container => false`).
  *
  * `styles` is false: HTML written through the editor is sanitized on save, so
- * a style offered by the editor would be silently dropped.
+ * a style offered by the editor would be silently dropped. Alignment and
+ * presentation are class-based (`align-classes`, `image-class`), applied by the
+ * engine.
+ *
+ * The toolbar is not floating: `fixed_toolbar_container` mounts it in
+ * `#sy-page-topbar`, the draggable bar of the CMS iframe. That element must
+ * never get `overflow` or a fixed height: HugeRTE positions the dialog and
+ * dropdown sinks from it, and any clipping shifts them.
  */
 class EditorConfig {
 
@@ -22,6 +31,17 @@ class EditorConfig {
 	 * filter instead of neutralizing every stored component.
 	 */
 	public const COMPONENT_ALLOWLIST = [];
+
+	/** Draggable toolbar container of the CMS iframe. */
+	public const TOPBAR_ID = 'sy-page-topbar';
+
+	/** HugeRTE plugins the CMS toolbar needs (CDN build). */
+	// No `hr`: HugeRTE 1.0.15 ships no such plugin (`plugins/hr` answers 404 on
+	// the CDN): the button would be dead and the console would log a failure.
+	// No `code` / `visualblocks` either: the insertion frame and the hover ring
+	// show the block structure, and the dialogs do the rest. A project that
+	// wants the source view back adds `code` to its own `extra-plugins`.
+	public const PLUGINS = 'image link lists media save searchreplace table';
 
 	public const ALLOWED_CONTENT = [
 		'$1' => [
@@ -37,11 +57,11 @@ class EditorConfig {
 	 * @param string      $lang            Content language
 	 * @param string      $csrf
 	 * @param array       $urls            save, csrf, image_browse, image_upload, file_browse, file_upload, translate, render, metadata
-	 * @param array       $assets          engine, ckeditorJs, ckeditorRoot, plugins
+	 * @param array       $assets          engine, editorJs, plugins
 	 * @param array       $componentAllowlist
 	 * @param array       $translations    key => value map for the sytranslate widget
 	 * @param array       $labels          language, key, value, add
-	 * @param string|null $uiLang          CKEditor UI language (defaults to the content language)
+	 * @param string|null $uiLang          Editor UI language (defaults to the content language)
 	 * @return array
 	 */
 	public static function build(
@@ -55,16 +75,19 @@ class EditorConfig {
 		array $labels = [],
 		$uiLang = null
 	) {
-		$extraPlugins = ['sharedspace', 'sywidget', 'sytranslate', 'tableresize', 'uploadimage', 'uploadfile'];
-		$insertItems  = ['Image', 'Table', 'HorizontalRule', 'Iframe', 'Sytranslate'];
+		// `syplugins` carries the locks (`data-sylock`), the translation widget,
+		// the component dialog and the `<div>` wrapper.
+		$extraPlugins = ['creatediv', 'sytranslate'];
+		$insertItems  = ['image', 'table', 'media', 'sytranslate'];
 		if ($componentAllowlist !== []) {
 			$extraPlugins[] = 'sycomponent';
-			array_unshift($insertItems, 'Sycomponent');
+			array_unshift($insertItems, 'sycomponent');
 		}
 
 		return [
 			'element-id'  => 'sy-content',
 			'mode'        => 'inline',
+			'driver'      => 'hugerte',
 			'container'   => false,
 			'editable'    => true,
 			'content'     => '',
@@ -89,9 +112,21 @@ class EditorConfig {
 			],
 			'allowed-content' => self::ALLOWED_CONTENT,
 			'preserve-empty'  => ['span', 'i'],
+			// Presentation: the engine owns it, not the Iframe.js handler.
+			'image-class'     => 'img-fluid',
+			'blocks-indent'   => true,
+			'align-classes'   => Bootstrap5::ALIGN_CLASSES,
+			// Dialogue « Espacement » (marges et paddings Bootstrap).
+			'spacing'         => Bootstrap5::SPACING,
+			// Same image classes as the article and Place editors.
+			'image-classes'   => Bootstrap5::IMAGE_CLASSES,
+			'link-classes'   => Bootstrap5::LINK_CLASSES,
+			// Selection frame, "+" on both edges and the one level up button.
+			'insert-line'     => true,
+			// The CMS bar is narrow: extra rows instead of a floating `…`.
+			'toolbar-mode'    => 'wrap',
 			'normalize-empty-blocks' => true,
 			'extra-plugins'   => $extraPlugins,
-			'remove-plugins'  => ['about', 'exportpdf'],
 			'components'      => [
 				'enabled'      => $componentAllowlist !== [],
 				'allowlist'    => $componentAllowlist,
@@ -107,38 +142,60 @@ class EditorConfig {
 			'translate-lang'  => $lang,
 			'translate-labels' => $labels,
 			'config'          => [
-				'language'                  => $uiLang ?: $lang,
-				'entities'                  => false,
-				'title'                     => false,
-				'startupFocus'              => true,
-				'linkShowAdvancedTab'       => false,
-				'clipboard_handleImages'    => false,
-				'justifyClasses'            => ['text-left', 'text-center', 'text-right', 'text-justify'],
-				'sharedSpaces'              => [
-					'top'    => 'sy-page-topbar',
-					'bottom' => 'sy-page-bottombar',
+				'language'        => $uiLang ?: $lang,
+				// Accents stay as typed: the save path sanitizes HTML, it does
+				// not re-encode entities.
+				'entity_encoding' => 'raw',
+				'menubar'         => false,
+				'statusbar'       => false,
+				'plugins'         => self::PLUGINS,
+				'toolbar'         => self::toolbar($insertItems),
+				// The CMS bar is a draggable element of the iframe: HugeRTE
+				// mounts the toolbar inside it (`inline` mode only).
+				'fixed_toolbar_container' => '#' . self::TOPBAR_ID,
+				'block_formats'   => 'Paragraphe=p;Titre 1=h1;Titre 2=h2;Titre 3=h3;Titre 4=h4;Titre 5=h5;Titre 6=h6;Bloc=div',
+				'style_formats'   => [
+					['title' => 'Chapô', 'selector' => 'p', 'classes' => 'lead'],
+					['title' => 'Petit texte', 'selector' => 'p,div,span', 'classes' => 'small'],
+					['title' => 'Texte atténué', 'selector' => 'p,div,span', 'classes' => 'text-muted'],
+					['title' => 'Mise en avant', 'selector' => 'p,div', 'classes' => 'alert alert-info'],
 				],
-				'toolbar'                   => [
-					['name' => 'document', 'items' => ['Sourcedialog', '-', 'Save']],
-					['name' => 'clipboard', 'items' => ['Undo', 'Redo']],
-					['name' => 'editing', 'items' => ['Find', 'Replace']],
-					['name' => 'basicstyles', 'items' => ['Bold', 'Italic', 'Underline', 'Strike']],
-					['name' => 'paragraph', 'items' => ['NumberedList', 'BulletedList', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight']],
-					['name' => 'links', 'items' => ['Link', 'Unlink']],
-					['name' => 'insert', 'items' => $insertItems],
-					['name' => 'styles', 'items' => ['Format']],
-					['name' => 'colors', 'items' => ['TextColor', 'BGColor']],
-				],
+				'paste_data_images'  => false,
+				'browser_spellcheck' => true,
 			],
 			'autosave'     => ['interval' => 0, 'on-blur' => true, 'on-dialog-close' => false],
 			'guard-unload' => false,
 			'assets'       => [
-				'engine'        => $assets['engine'],
-				'ckeditor-js'   => $assets['ckeditorJs'],
-				'ckeditor-root' => $assets['ckeditorRoot'],
-				'plugins'       => $assets['plugins'],
+				'engine'    => $assets['engine'],
+				// HugeRTE (Lot 3): the engine derives `base_url` and the theme
+				// from this script.
+				'editor-js' => $assets['editorJs'],
+				'plugins'   => $assets['plugins'],
 			],
 		];
+	}
+
+	/**
+	 * HugeRTE toolbar: `|` separates groups.
+	 *
+	 * @param string[] $insert
+	 * @return string
+	 */
+	private static function toolbar(array $insert) {
+		return implode(' | ', [
+			'save',
+			'undo redo',
+			'searchreplace',
+			'bold italic underline strikethrough',
+			'numlist bullist',
+			'alignleft aligncenter alignright alignjustify syspacing',
+			'link unlink',
+			implode(' ', array_merge($insert, ['creatediv'])),
+			// `styles` porte les `style_formats` du thème (Chapô, Mise en
+			// avant…), `blocks` les formats de bloc : les deux sélecteurs,
+			// comme dans l'article et Place.
+			'styles blocks',
+		]);
 	}
 
 }

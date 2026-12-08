@@ -3,6 +3,7 @@ namespace Sy\Test\Component\Cms;
 
 use PHPUnit\Framework\TestCase;
 use Sy\Bootstrap\Component\Cms\EditorConfig;
+use Sy\Bootstrap\Wysiwyg\Preset\Bootstrap5;
 
 class EditorConfigTest extends TestCase {
 
@@ -21,10 +22,9 @@ class EditorConfigTest extends TestCase {
 				'translate'    => '/api/content-translation',
 			],
 			$overrides['assets'] ?? [
-				'engine'       => '/assets/js/wysiwyg.js',
-				'ckeditorJs'   => '/ckeditor.js',
-				'ckeditorRoot' => '/assets/ckeditor',
-				'plugins'      => '/assets/js/plugins',
+				'engine'   => '/assets/js/wysiwyg.js',
+				'editorJs' => '/hugerte.min.js',
+				'plugins'  => '/assets/js/plugins',
 			],
 			$overrides['allowlist'] ?? [],
 			$overrides['translations'] ?? ['hello' => 'bonjour'],
@@ -73,16 +73,47 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame(['span', 'i'], $config['preserve-empty']);
 	}
 
-	public function testPluginsAndSharedSpace() {
+	public function testPresentationIsEngineSide() {
 		$config = $this->build();
 
-		$this->assertContains('sharedspace', $config['extra-plugins']);
+		$this->assertSame('img-fluid', $config['image-class']);
+		$this->assertTrue($config['blocks-indent']);
+		$this->assertArrayNotHasKey('image-strip-style', $config);
+	}
+
+	/** Same ergonomics as the article editor (shared `Bootstrap5` preset). */
+	public function testInsertionAffordancesAndImageClasses() {
+		$config = $this->build();
+
+		$this->assertTrue($config['insert-line']);
+		$this->assertSame('wrap', $config['toolbar-mode']);
+		$this->assertSame(Bootstrap5::ALIGN_CLASSES, $config['align-classes']);
+		$this->assertSame(Bootstrap5::IMAGE_CLASSES, $config['image-classes']);
+		$this->assertSame(Bootstrap5::SPACING, $config['spacing']);
+		$this->assertSame(Bootstrap5::LINK_CLASSES, $config['link-classes']);
+		$this->assertSame('rounded shadow', $config['image-classes'][3]['class']);
+	}
+
+	public function testPluginsAndFixedToolbar() {
+		$config = $this->build();
+
+		// Lot 3: `syplugins` carries the locks and the translation widget, the
+		// CKEditor plugins (`sharedspace`, `sywidget`) no longer exist.
 		$this->assertContains('sytranslate', $config['extra-plugins']);
-		$this->assertContains('sywidget', $config['extra-plugins']);
+		$this->assertContains('creatediv', $config['extra-plugins']);
+		$this->assertNotContains('sharedspace', $config['extra-plugins']);
+		$this->assertNotContains('sywidget', $config['extra-plugins']);
 		$this->assertNotContains('sycomponent', $config['extra-plugins']);
-		$this->assertSame(['about', 'exportpdf'], $config['remove-plugins']);
-		$this->assertSame('sy-page-topbar', $config['config']['sharedSpaces']['top']);
-		$this->assertSame('sy-page-bottombar', $config['config']['sharedSpaces']['bottom']);
+		$this->assertSame('hugerte', $config['driver']);
+		$this->assertArrayNotHasKey('remove-plugins', $config);
+		$this->assertArrayNotHasKey('sharedSpaces', $config['config']);
+		$this->assertSame('#sy-page-topbar', $config['config']['fixed_toolbar_container']);
+		$this->assertStringContainsString('sytranslate', $config['config']['toolbar']);
+		$this->assertStringContainsString('save', $config['config']['toolbar']);
+		$this->assertStringContainsString('styles blocks', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('visualblocks', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('code', $config['config']['toolbar']);
+		$this->assertStringNotContainsString('Sourcedialog', $config['config']['toolbar']);
 	}
 
 	public function testSycomponentOnlyWithAnAllowlist() {
@@ -141,16 +172,21 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('Clé', $config['translate-labels']['key']);
 	}
 
-	public function testSharedSpaceTargetsLiveInTheIframeTemplate() {
+	public function testTheTopbarHostsTheToolbar() {
 		$template = file_get_contents(__DIR__ . '/../../../src/Component/Cms/Content.html');
 
-		// The sharedspace targets are the CMS responsibility, not bootstrap.
+		// The `fixed_toolbar_container` target belongs to the CMS template.
 		$this->assertStringContainsString('<div id="sy-page-topbar"></div>', $template);
-		$this->assertStringContainsString('<div id="sy-page-bottombar"></div>', $template);
+		// HugeRTE has no bottom bar: the old sharedspace target is gone.
+		$this->assertStringNotContainsString('sy-page-bottombar', $template);
 
 		$css = file_get_contents(__DIR__ . '/../../../src/Component/Cms/Iframe.css');
 		$this->assertStringContainsString('#sy-page-topbar', $css);
-		$this->assertStringContainsString('#sy-page-bottombar', $css);
+		// An `overflow` declaration on the container shifts every HugeRTE
+		// dropdown (the comment above the rule names the rule, not the value).
+		$this->assertStringNotContainsString('overflow:', $css);
+		// No CKEditor leftover in the iframe stylesheet.
+		$this->assertStringNotContainsString('cke_', $css);
 	}
 
 	public function testNoTemplates() {

@@ -1,22 +1,9 @@
-/* Hide CKEditor hidden fields */
-[data-sycomponent] .cke_hidden {
-	display: none;
-}
-
-/* Hide CKEditor warning message */
-.cke_notification_warning {
-	display: none;
-}
-
-/* CKEditor sharedspace targets (owned by the CMS iframe view) */
+/* HugeRTE toolbar container (owned by the CMS iframe view).
+   Never add `overflow` or a fixed height here: HugeRTE positions its dialog
+   and dropdown sinks from this element, and any clipping shifts them. */
 #sy-page-topbar {
 	position: fixed;
 	top: 10px;
 	right: 0;
-	z-index: 2000;
-}
-#sy-page-bottombar {
-	position: fixed;
-	bottom: 0;
 	z-index: 2000;
 }
