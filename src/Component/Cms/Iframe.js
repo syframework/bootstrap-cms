@@ -25,7 +25,7 @@
 
 	/**
 	 * Capture the rendered components before the source replaces the DOM.
-	 * The engine reinjects this HTML after CKEditor parsing, so the source
+	 * The engine reinjects this HTML after the editor parses it, so the source
 	 * slot stays the only saved data (C73).
 	 */
 	function captureRendered() {
