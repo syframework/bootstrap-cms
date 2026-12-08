@@ -43,14 +43,12 @@ class EditorConfig {
 	// wants the source view back adds `code` to its own `extra-plugins`.
 	public const PLUGINS = 'image link lists media save searchreplace table';
 
-	public const ALLOWED_CONTENT = [
-		'$1' => [
-			'elements'   => ['@dtd' => true],
-			'attributes' => true,
-			'styles'     => false,
-			'classes'    => true,
-		],
-	];
+	/**
+	 * HugeRTE schema: every element and every attribute, no restriction.
+	 *
+	 * The security boundary is `HtmlSanitizer` on write, not the editor.
+	 */
+	public const VALID_ELEMENTS = '*[*]';
 
 	/**
 	 * @param int|string  $id
@@ -110,7 +108,6 @@ class EditorConfig {
 					'window' => ['width' => 400, 'height' => 400],
 				],
 			],
-			'allowed-content' => self::ALLOWED_CONTENT,
 			'preserve-empty'  => ['span', 'i'],
 			// Presentation: the engine owns it, not the Iframe.js handler.
 			'image-class'     => 'img-fluid',
@@ -146,6 +143,9 @@ class EditorConfig {
 				// Accents stay as typed: the save path sanitizes HTML, it does
 				// not re-encode entities.
 				'entity_encoding' => 'raw',
+				// The editor keeps what the author inserts; `HtmlSanitizer`
+				// is the security boundary, on write.
+				'valid_elements'  => self::VALID_ELEMENTS,
 				'menubar'         => false,
 				'statusbar'       => false,
 				'plugins'         => self::PLUGINS,

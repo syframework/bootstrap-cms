@@ -63,13 +63,11 @@ class EditorConfigTest extends TestCase {
 		$this->assertFalse($config['autosave']['on-dialog-close']);
 	}
 
-	public function testAllowedContentHasNoStyle() {
+	public function testTheSchemaIsANativeHugerteKey() {
 		$config = $this->build();
 
-		$preset = $config['allowed-content']['$1'];
-		$this->assertSame(['@dtd' => true], $preset['elements']);
-		$this->assertFalse($preset['styles']);
-		$this->assertTrue($preset['classes']);
+		$this->assertArrayNotHasKey('allowed-content', $config);
+		$this->assertSame(EditorConfig::VALID_ELEMENTS, $config['config']['valid_elements']);
 		$this->assertSame(['span', 'i'], $config['preserve-empty']);
 	}
 
