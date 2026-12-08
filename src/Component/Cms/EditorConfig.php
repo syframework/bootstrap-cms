@@ -120,6 +120,7 @@ class EditorConfig {
 			'spacing'         => Bootstrap5::SPACING,
 			// Same image classes as the article and Place editors.
 			'image-classes'   => Bootstrap5::IMAGE_CLASSES,
+			'link-classes'   => Bootstrap5::LINK_CLASSES,
 			// Selection frame, "+" on both edges and the one level up button.
 			'insert-line'     => true,
 			// The CMS bar is narrow: extra rows instead of a floating `…`.
@@ -158,7 +159,6 @@ class EditorConfig {
 					['title' => 'Petit texte', 'selector' => 'p,div,span', 'classes' => 'small'],
 					['title' => 'Texte atténué', 'selector' => 'p,div,span', 'classes' => 'text-muted'],
 					['title' => 'Mise en avant', 'selector' => 'p,div', 'classes' => 'alert alert-info'],
-					['title' => 'Bouton', 'selector' => 'a', 'classes' => 'btn btn-primary'],
 				],
 				'paste_data_images'  => false,
 				'browser_spellcheck' => true,
