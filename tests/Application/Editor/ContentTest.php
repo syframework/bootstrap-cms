@@ -5,7 +5,7 @@ use PHPUnit\Framework\TestCase;
 use Sy\Bootstrap\Application\Editor\Content;
 
 /**
- * The browser endpoints of the CMS editor: browse/upload come from `CkFile`,
+ * The browser endpoints of the CMS editor: browse/upload come from `FileManager`,
  * the component preview from the shared `Render` trait (wysiwyg 1.9) and the
  * component catalogue from `Metadata` (wysiwyg 1.10).
  */
@@ -14,7 +14,7 @@ class ContentTest extends TestCase {
 	public function testUsesTheSharedEditorTraits() {
 		$reflection = new \ReflectionClass(Content::class);
 
-		$this->assertContains('Sy\Bootstrap\Application\Editor\CkFile', $reflection->getTraitNames());
+		$this->assertContains('Sy\Bootstrap\Application\Editor\FileManager', $reflection->getTraitNames());
 		$this->assertContains('Sy\Bootstrap\Application\Editor\Render', $reflection->getTraitNames());
 		$this->assertTrue($reflection->hasMethod('renderAction'));
 		$this->assertContains('Sy\Bootstrap\Application\Editor\Metadata', $reflection->getTraitNames());

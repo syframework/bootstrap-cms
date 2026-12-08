@@ -3,7 +3,7 @@ namespace Sy\Bootstrap\Application\Editor;
 
 class Content extends \Sy\Bootstrap\Component\Api {
 
-	use CkFile;
+	use FileManager;
 	use Render;
 	use Metadata;
 
