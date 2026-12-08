@@ -112,10 +112,11 @@ class Content extends WebComponent {
 				'metadata'     => Url::build('editor', 'content/metadata', ['id' => $this->id]),
 			],
 			[
-				'engine'       => EditorAssets::engine(),
-				'ckeditorJs'   => EditorAssets::js(),
-				'ckeditorRoot' => EditorAssets::root(),
-				'plugins'      => EditorAssets::plugins(),
+				'engine'    => EditorAssets::engine(),
+				// HugeRTE (Lot 3): the engine derives `base_url` and the theme
+				// from this script.
+				'editorJs'  => EditorAssets::hugerte(),
+				'plugins'   => EditorAssets::plugins(),
 			],
 			$allowlist,
 			$this->translations,
