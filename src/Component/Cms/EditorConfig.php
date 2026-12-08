@@ -116,6 +116,8 @@ class EditorConfig {
 			'image-class'     => 'img-fluid',
 			'blocks-indent'   => true,
 			'align-classes'   => Bootstrap5::ALIGN_CLASSES,
+			// Dialogue « Espacement » (marges et paddings Bootstrap).
+			'spacing'         => Bootstrap5::SPACING,
 			// Same image classes as the article and Place editors.
 			'image-classes'   => Bootstrap5::IMAGE_CLASSES,
 			// Selection frame, "+" on both edges and the one level up button.
@@ -186,7 +188,7 @@ class EditorConfig {
 			'searchreplace',
 			'bold italic underline strikethrough',
 			'numlist bullist',
-			'alignleft aligncenter alignright alignjustify',
+			'alignleft aligncenter alignright alignjustify syspacing',
 			'link unlink',
 			implode(' ', array_merge($insert, ['creatediv'])),
 			'blocks',

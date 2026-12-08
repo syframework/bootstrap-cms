@@ -89,6 +89,7 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('wrap', $config['toolbar-mode']);
 		$this->assertSame(Bootstrap5::ALIGN_CLASSES, $config['align-classes']);
 		$this->assertSame(Bootstrap5::IMAGE_CLASSES, $config['image-classes']);
+		$this->assertSame(Bootstrap5::SPACING, $config['spacing']);
 		$this->assertSame('rounded shadow', $config['image-classes'][3]['class']);
 	}
 
