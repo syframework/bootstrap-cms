@@ -191,7 +191,10 @@ class EditorConfig {
 			'alignleft aligncenter alignright alignjustify syspacing',
 			'link unlink',
 			implode(' ', array_merge($insert, ['creatediv'])),
-			'blocks',
+			// `styles` porte les `style_formats` du thème (Chapô, Mise en
+			// avant…), `blocks` les formats de bloc : les deux sélecteurs,
+			// comme dans l'article et Place.
+			'styles blocks',
 		]);
 	}
 
