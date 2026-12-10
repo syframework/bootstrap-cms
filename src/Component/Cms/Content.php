@@ -154,11 +154,14 @@ class Content extends WebComponent {
 			$allowlist,
 			$this->translations,
 			[
-				// Title of the dialog: it names the language being translated.
+				// One vocabulary for every editor of the framework: these are the
+				// engine's `DEFAULT_LABELS`, so a project translates `Key` once and
+				// gets the same wording in the CMS, the place editor and any
+				// future one. The title alone carries the context.
 				'language' => $this->_('Translation in %s', $this->languageName($lang)),
-				'key'      => $this->_('Translation identifier'),
-				'value'    => $this->_('Translation value'),
-				'add'      => $this->_('Add new translation slot'),
+				'key'      => $this->_('Key'),
+				'value'    => $this->_('Value'),
+				'add'      => $this->_('Insert a translation'),
 				// The picker that reuses a stored translation (C111).
 				'search'   => $this->_('Search a translation'),
 				'existing' => $this->_('Existing translations'),
