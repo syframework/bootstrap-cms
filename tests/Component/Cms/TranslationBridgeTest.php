@@ -40,7 +40,8 @@ class TranslationBridgeTest extends TestCase {
 			$overrides['labels'] ?? ['language' => 'Traduction', 'key' => 'Cl&eacute;', 'value' => 'Valeur', 'add' => 'Ajouter'],
 			null,
 			$overrides['translationsByLang'] ?? [],
-			$overrides['languages'] ?? []
+			$overrides['languages'] ?? [],
+			$overrides['theme'] ?? null
 		);
 
 		return Config::resolve($options)->toArray();
@@ -81,6 +82,14 @@ class TranslationBridgeTest extends TestCase {
 		$this->assertSame('fr', $config['translateLang']);
 		$this->assertSame(['hello' => 'bonjour'], $config['translations']);
 		$this->assertSame('Clé', $config['translateLabels']['key']);
+	}
+
+	public function testTheEngineReadsTheTheme() {
+		// The engine maps it onto `skin` at init; a value it does not know
+		// would be dropped in silence.
+		$this->assertSame('light', $this->resolve()['theme']);
+		$this->assertSame('dark', $this->resolve(['theme' => 'dark'])['theme']);
+		$this->assertSame('auto', $this->resolve(['theme' => 'auto'])['theme']);
 	}
 
 	public function testNoLanguageMeansNoGrid() {
