@@ -31,7 +31,8 @@ class EditorConfigTest extends TestCase {
 			$overrides['labels'] ?? ['language' => 'Langue', 'key' => 'Clé', 'value' => 'Valeur', 'add' => 'Ajouter'],
 			$overrides['uiLang'] ?? null,
 			$overrides['translationsByLang'] ?? [],
-			$overrides['languages'] ?? []
+			$overrides['languages'] ?? [],
+			$overrides['theme'] ?? null
 		);
 	}
 
@@ -170,6 +171,13 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('/api/content-translation', $config['translate-url']);
 		$this->assertSame('fr', $config['translate-lang']);
 		$this->assertSame('Clé', $config['translate-labels']['key']);
+	}
+
+	public function testTheThemeIsForwardedWhenTheProjectNamesOne() {
+		// HugeRTE reads `skin` once, at init: the project resolves its cookie
+		// server side and hands the value over, `auto` included.
+		$this->assertNull($this->build()['theme']);
+		$this->assertSame('dark', $this->build(['theme' => 'dark'])['theme']);
 	}
 
 	public function testTheDialogMayDelete() {

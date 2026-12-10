@@ -66,6 +66,7 @@ class EditorConfig {
 	 *                                        translations editor edits (empty = no grid)
 	 * @param array       $languages       [{code, name}] offered by the translations editor
 	 *                                     (empty = dialog on one language only)
+	 * @param string|null $theme           light, dark or auto; null keeps the engine default
 	 * @return array
 	 */
 	public static function build(
@@ -79,7 +80,8 @@ class EditorConfig {
 		array $labels = [],
 		$uiLang = null,
 		array $translationsByLang = [],
-		array $languages = []
+		array $languages = [],
+		$theme = null
 	) {
 		// `syplugins` carries the locks (`data-sylock`), the translation widget,
 		// the component dialog and the `<div>` wrapper.
@@ -184,6 +186,10 @@ class EditorConfig {
 			],
 			'autosave'     => ['interval' => 0, 'on-blur' => true, 'on-dialog-close' => false],
 			'guard-unload' => false,
+			// UI theme of the editor chrome, resolved by the project from its
+			// own cookie: HugeRTE reads `skin` once, at init. The content of the
+			// CMS is painted by the project, so only the chrome is ours.
+			'theme'        => $theme,
 			'assets'       => [
 				'engine'    => $assets['engine'],
 				// HugeRTE (Lot 3): the engine derives `base_url` and the theme
