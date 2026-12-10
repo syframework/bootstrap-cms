@@ -29,7 +29,9 @@ class EditorConfigTest extends TestCase {
 			$overrides['allowlist'] ?? [],
 			$overrides['translations'] ?? ['hello' => 'bonjour'],
 			$overrides['labels'] ?? ['language' => 'Langue', 'key' => 'Clé', 'value' => 'Valeur', 'add' => 'Ajouter'],
-			$overrides['uiLang'] ?? null
+			$overrides['uiLang'] ?? null,
+			$overrides['translationsByLang'] ?? [],
+			$overrides['languages'] ?? []
 		);
 	}
 
@@ -168,6 +170,60 @@ class EditorConfigTest extends TestCase {
 		$this->assertSame('/api/content-translation', $config['translate-url']);
 		$this->assertSame('fr', $config['translate-lang']);
 		$this->assertSame('Clé', $config['translate-labels']['key']);
+	}
+
+	public function testTheDialogMayDelete() {
+		$config = $this->build();
+
+		// `Api\ContentTranslation` reads `value === ''` as a removal, so the
+		// dialog offers Delete and refuses an emptied field.
+		$this->assertTrue($config['translate-delete']);
+	}
+
+	public function testEveryLanguageIsForwardedToTheGrid() {
+		$config = $this->build([
+			'translationsByLang' => [
+				'fr' => ['hello' => 'bonjour'],
+				'en' => ['hello' => 'hello'],
+			],
+			'languages' => [
+				['code' => 'fr', 'name' => 'Français'],
+				['code' => 'en', 'name' => 'English'],
+			],
+		]);
+
+		$this->assertSame([
+			'fr' => ['hello' => 'bonjour'],
+			'en' => ['hello' => 'hello'],
+		], $config['translate-values']);
+		$this->assertSame([
+			['code' => 'fr', 'name' => 'Français'],
+			['code' => 'en', 'name' => 'English'],
+		], $config['translate-languages']);
+	}
+
+	public function testNoLanguageKeepsTheDialogOnOneField() {
+		$config = $this->build();
+
+		// Both are optional in the engine: an empty map means "no grid".
+		$this->assertSame([], $config['translate-values']);
+		$this->assertSame([], $config['translate-languages']);
+	}
+
+	public function testLabelsAndLanguageNamesLeaveTheHtmlContext() {
+		$config = $this->build([
+			'labels' => ['key' => 'Cl&eacute;', 'value' => 'Valeur'],
+			'languages' => [
+				['code' => 'es', 'name' => 'Espa&ntilde;ol'],
+			],
+		]);
+
+		// The HugeRTE dialog prints text: an entity would reach the author
+		// verbatim (the `&eacute;` the place editor used to show).
+		$this->assertSame('Clé', $config['translate-labels']['key']);
+		$this->assertSame('Valeur', $config['translate-labels']['value']);
+		$this->assertSame('Español', $config['translate-languages'][0]['name']);
+		$this->assertSame('es', $config['translate-languages'][0]['code']);
 	}
 
 	public function testTheTopbarHostsTheToolbar() {

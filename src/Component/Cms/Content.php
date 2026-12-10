@@ -70,8 +70,16 @@ class Content extends WebComponent {
 		// User has a content related permission
 		if ($user->hasPermissionAmong(['content-create', 'content-delete', 'content-update', 'content-update-inline', 'content-code', 'content-history-view'])) {
 			if ($this->get('mode') === 'iframe') {
-				// Iframe view
-				$this->initIframe($content);
+				// The iframe view IS the editor. Addressable directly, it must
+				// check what the button checks: a user holding only, say,
+				// `content-history-view` would otherwise get the bar, the
+				// editor and the translations dialog, all of whose writes the
+				// endpoints refuse.
+				if ($this->canEditInline($user)) {
+					$this->initIframe($content);
+				} else {
+					$this->initContent($content);
+				}
 			} else {
 				// Parent view
 				$this->initParent($content);
@@ -81,6 +89,21 @@ class Content extends WebComponent {
 
 		// Read only view
 		$this->initContent($content);
+	}
+
+	/**
+	 * Whether this user may mount the inline editor (`?mode=iframe`).
+	 *
+	 * `content-update-inline` is documented as needing `content-update`
+	 * (`sql/R__page_and_user_permissions.sql`), and both write endpoints
+	 * (`Api\Content`, `Api\ContentTranslation`) require the latter: an editor
+	 * drawn without it could only fail on save.
+	 *
+	 * @param  \Sy\Bootstrap\Model\User|object $user
+	 * @return bool
+	 */
+	private function canEditInline($user) {
+		return $user->hasPermission('content-update') and $user->hasPermission('content-update-inline');
 	}
 
 	/**
@@ -94,6 +117,16 @@ class Content extends WebComponent {
 		$service = \Project\Service\Container::getInstance();
 		$lang = $service->lang->getLang();
 		$allowlist = ComponentFilter::allowlist('content', EditorConfig::COMPONENT_ALLOWLIST);
+
+		// The translations editor edits the whole site dictionary at once: one
+		// row set grouped by language instead of one query per column. The
+		// table is global (`t_content_translation`, `(lang, key)`), unlike the
+		// per-place dictionary of the place editor (C111).
+		$byLang = $service->contentTranslation->dictionaryAll();
+		$languages = [];
+		foreach (defined('LANGS') ? array_keys(LANGS) : [$lang] as $code) {
+			$languages[] = ['code' => $code, 'name' => $this->languageName($code)];
+		}
 
 		// The iframe adapter loads the source itself: no `load-url` (D7).
 		$editorOptions = EditorConfig::build(
@@ -121,11 +154,31 @@ class Content extends WebComponent {
 			$allowlist,
 			$this->translations,
 			[
-				'language' => $this->_('In english'),
+				// Title of the dialog: it names the language being translated.
+				'language' => $this->_('Translation in %s', $this->languageName($lang)),
 				'key'      => $this->_('Translation identifier'),
 				'value'    => $this->_('Translation value'),
 				'add'      => $this->_('Add new translation slot'),
-			]
+				// The picker that reuses a stored translation (C111).
+				'search'   => $this->_('Search a translation'),
+				'existing' => $this->_('Existing translations'),
+				// Removal is an explicit button: an emptied field stores nothing.
+				'delete'    => $this->_('Delete'),
+				'empty'     => $this->_('The value cannot be empty'),
+				// Translations editor: the whole grid of the site dictionary.
+				'table'     => $this->_('All the translations'),
+				'save'      => $this->_('Save'),
+				'missing'   => $this->_('Missing only'),
+				'newKey'    => $this->_('New key'),
+				'duplicate' => $this->_('Duplicate key: %s'),
+				'unsaved'   => $this->_('There are unsaved changes'),
+				// Saving keeps the grid open, so it confirms and offers a close.
+				'saved'     => $this->_('Saved'),
+				'close'     => $this->_('Close'),
+			],
+			null,
+			$byLang,
+			$languages
 		);
 		// `container => false`: `#sy-content` stays in Content.html.
 		$this->setComponent('WYSIWYG_EDITOR', new Editor($editorOptions));
@@ -401,6 +454,21 @@ class Content extends WebComponent {
 		}
 
 		return $content;
+	}
+
+	/**
+	 * Name of a language, as the project declares it in `LANGS`.
+	 *
+	 * `LANGS` is an HTML fragment (`Fran&ccedil;ais`), like the project
+	 * dictionary: the label it ends up in is decoded by `Cms\EditorConfig`,
+	 * because the HugeRTE dialog displays text, not HTML.
+	 *
+	 * @param  string $lang
+	 * @return string
+	 */
+	private function languageName($lang) {
+		if (defined('LANGS') and isset(LANGS[$lang])) return LANGS[$lang];
+		return strtoupper($lang);
 	}
 
 }

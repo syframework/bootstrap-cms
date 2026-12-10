@@ -58,8 +58,14 @@ class EditorConfig {
 	 * @param array       $assets          engine, editorJs, plugins
 	 * @param array       $componentAllowlist
 	 * @param array       $translations    key => value map for the sytranslate widget
-	 * @param array       $labels          language, key, value, add
+	 * @param array       $labels          language, key, value, add, search, existing, delete,
+	 *                                     empty, table, save, missing, newKey, duplicate, unsaved,
+	 *                                     saved, close (sytranslate UI)
 	 * @param string|null $uiLang          Editor UI language (defaults to the content language)
+	 * @param array       $translationsByLang lang => [key => value], the whole site dictionary the
+	 *                                        translations editor edits (empty = no grid)
+	 * @param array       $languages       [{code, name}] offered by the translations editor
+	 *                                     (empty = dialog on one language only)
 	 * @return array
 	 */
 	public static function build(
@@ -71,7 +77,9 @@ class EditorConfig {
 		array $componentAllowlist = [],
 		array $translations = [],
 		array $labels = [],
-		$uiLang = null
+		$uiLang = null,
+		array $translationsByLang = [],
+		array $languages = []
 	) {
 		// `syplugins` carries the locks (`data-sylock`), the translation widget,
 		// the component dialog and the `<div>` wrapper.
@@ -137,7 +145,18 @@ class EditorConfig {
 			'translations'    => $translations,
 			'translate-url'   => $urls['translate'] ?? null,
 			'translate-lang'  => $lang,
-			'translate-labels' => $labels,
+			// `Api\ContentTranslation` reads `value === ''` as a removal, so the
+			// dialog may offer Delete and refuses an emptied field.
+			'translate-delete' => true,
+			// The whole dictionary, one row set: the translations editor draws
+			// one column per language and needs every language at once.
+			'translate-values' => $translationsByLang,
+			// Labels and language names leave the HTML context here: the project
+			// dictionary and `LANGS` are HTML fragments (`Cl&eacute;`,
+			// `Espa&ntilde;ol`) while the HugeRTE dialog renders them as text
+			// and would print the entity verbatim.
+			'translate-labels' => self::decode($labels),
+			'translate-languages' => self::decode($languages),
 			'config'          => [
 				'language'        => $uiLang ?: $lang,
 				// Accents stay as typed: the save path sanitizes HTML, it does
@@ -173,6 +192,23 @@ class EditorConfig {
 				'plugins'   => $assets['plugins'],
 			],
 		];
+	}
+
+	/**
+	 * Decode an HTML fragment dictionary (`Cl&eacute;` => `Clé`).
+	 *
+	 * Labels and language names are HTML in their source (`LANG_DIR`, `LANGS`)
+	 * and text in the HugeRTE dialog: without this boundary the entity reaches
+	 * the author verbatim.
+	 *
+	 * @param  mixed $value string, or array of strings at any depth
+	 * @return mixed
+	 */
+	private static function decode($value) {
+		if (is_array($value)) {
+			return array_map([self::class, 'decode'], $value);
+		}
+		return is_string($value) ? html_entity_decode($value, ENT_QUOTES, 'UTF-8') : $value;
 	}
 
 	/**
